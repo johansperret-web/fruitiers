@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche arbre — Fruitiers Lagache</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root{
+    --bg: #16241a;
+    --bg-2: #1d2f22;
+    --card: #fbf7ec;
+    --ink: #22301f;
+    --muted: #756b58;
+    --accent: #b5652b;
+    --accent-soft: #e9cfa9;
+    --sage: #6f8567;
+    --line: #e1d6ba;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% -10%, var(--bg-2), transparent 55%),
+      var(--bg);
+    font-family:"Work Sans", -apple-system, sans-serif;
+    color:var(--card);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 56px;
+  }
+  .brand{
+    font-size:13px;
+    letter-spacing:.03em;
+    color:var(--accent-soft);
+    opacity:.85;
+    margin-bottom:22px;
+    text-align:center;
+  }
+  .brand strong{color:var(--card);font-weight:600;}
+
+  .card{
+    width:100%;
+    max-width:440px;
+    background:var(--card);
+    color:var(--ink);
+    border-radius:18px;
+    padding:28px 26px 30px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:6px;
+    background:linear-gradient(90deg,var(--accent),var(--sage));
+  }
+
+  .name-block{margin-bottom:18px;}
+  h1{
+    font-family:"Fraunces", serif;
+    font-weight:600;
+    font-size:30px;
+    line-height:1.1;
+    margin:6px 0 2px;
+  }
+  .sci{
+    font-family:"Fraunces", serif;
+    font-style:italic;
+    font-size:16px;
+    color:var(--muted);
+    margin:0;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+  }
+  .chip{
+    font-size:12.5px;
+    padding:5px 11px;
+    border-radius:99px;
+    border:1px solid var(--line);
+    color:var(--ink);
+    background:#fff;
+  }
+  .chip.accent{
+    border-color:var(--accent-soft);
+    background:var(--accent-soft);
+    color:#5b330f;
+  }
+
+  .divider{
+    height:1px;
+    background:var(--line);
+    margin:20px 0;
+    border:none;
+  }
+
+  .metrics{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 16px;
+  }
+  .metric{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .metric svg{flex:0 0 auto; margin-top:2px;}
+  .metric .label{
+    display:block;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-bottom:1px;
+  }
+  .metric .value{
+    display:block;
+    font-size:14px;
+    font-weight:500;
+    line-height:1.3;
+  }
+
+  .desc{
+    font-size:15px;
+    line-height:1.6;
+    max-width:62ch;
+    margin:0;
+    color:var(--ink);
+  }
+
+  details{
+    margin-top:4px;
+    border-top:1px solid var(--line);
+    padding-top:14px;
+  }
+  summary{
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--accent);
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary::before{
+    content:"+";
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:16px;height:16px;
+    border-radius:50%;
+    border:1px solid var(--accent);
+    font-size:12px;
+    line-height:1;
+  }
+  details[open] summary::before{content:"–";}
+  .soins{
+    white-space:pre-line;
+    font-size:13.5px;
+    line-height:1.6;
+    color:var(--ink);
+    margin-top:12px;
+  }
+  .soins strong{color:var(--accent);}
+
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:20px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .map-link{
+    color:var(--sage);
+    text-decoration:none;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+  }
+  .map-link:hover{text-decoration:underline;}
+
+  .gift{
+    margin-top:14px;
+    font-size:13px;
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  /* states */
+  .state{
+    width:100%;
+    max-width:440px;
+    text-align:center;
+    padding:40px 20px;
+    color:var(--card);
+  }
+  .state h2{
+    font-family:"Fraunces", serif;
+    font-weight:600;
+    font-size:21px;
+    margin:14px 0 8px;
+  }
+  .state p{font-size:14px;opacity:.85;line-height:1.5;}
+  .spinner{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,.25);
+    border-top-color:var(--accent);
+    margin:0 auto;
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+  <div class="brand"><strong>Fruitiers Lagache</strong> · fiche arbre</div>
+
+  <div id="loading" class="state">
+    <div class="spinner"></div>
+    <h2>Chargement de la fiche…</h2>
+  </div>
+
+  <div id="no-id" class="state hidden">
+    <h2>Scannez un arbre</h2>
+    <p>Aucun identifiant reçu. Ouvrez cette page en scannant le QR code d'un arbre de la plantation.</p>
+  </div>
+
+  <div id="not-found" class="state hidden">
+    <h2>Arbre introuvable</h2>
+    <p>Identifiant <span id="missing-id"></span> non trouvé dans la base. L'étiquette est peut-être abîmée, ou la base n'est pas encore à jour.</p>
+  </div>
+
+  <div id="error" class="state hidden">
+    <h2>Connexion impossible</h2>
+    <p>Impossible de charger la base des arbres pour le moment. Vérifiez votre connexion et réessayez.</p>
+  </div>
+
+  <article id="card" class="card hidden"></article>
+
+<script>
+/* ============================================================
+   CONFIGURATION
+   Remplacez CSV_URL par le lien CSV publié de votre Google Sheet :
+   Fichier → Partager → Publier sur le web → onglet "Fruitiers"
+   → format "Valeurs séparées par des virgules (.csv)" → Publier
+   → copiez le lien obtenu ici.
+   ============================================================ */
+const CSV_URL = "REMPLACER_PAR_LE_LIEN_CSV_PUBLIE";
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function icon(name){
+  const s = 'width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b5652b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+  switch(name){
+    case "bloom": return `<svg ${s}><circle cx="12" cy="12" r="2.6"/><path d="M12 3c1.8 0 3 1.6 2 3.4C13.2 8 12 9 12 9s-1.2-1-2-2.6C9 4.6 10.2 3 12 3Z"/><path d="M12 21c1.8 0 3-1.6 2-3.4-.8-1.4-2-2.4-2-2.4s-1.2 1-2 2.4c-1 1.8.2 3.4 2 3.4Z"/><path d="M21 12c0 1.8-1.6 3-3.4 2-1.4-.8-2.4-2-2.4-2s1-1.2 2.4-2c1.8-1 3.4.2 3.4 2Z"/><path d="M3 12c0 1.8 1.6 3 3.4 2 1.4-.8 2.4-2 2.4-2s-1-1.2-2.4-2C4.6 9 3 10.2 3 12Z"/></svg>`;
+    case "harvest": return `<svg ${s}><path d="M4 13c0-3.5 2.5-6 5-6h6c2.5 0 5 2.5 5 6s-2.5 7-8 7-8-3.5-8-7Z"/><path d="M12 7V4"/><path d="M12 4c1.2-1 2.6-1 3.5 0"/></svg>`;
+    case "hardiness": return `<svg ${s}><path d="M12 2v20"/><path d="M4.5 6.5l15 11"/><path d="M19.5 6.5l-15 11"/></svg>`;
+    case "sun": return `<svg ${s}><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>`;
+    case "water": return `<svg ${s}><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11Z"/></svg>`;
+    case "care": return `<svg ${s}><path d="M12 21s-7-4.4-9.5-9C.8 8.3 3 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 4 0 6.2 3.8 4.5 7.5C19 16.6 12 21 12 21Z"/></svg>`;
+    default: return "";
+  }
+}
+
+function formatSoins(text){
+  return esc(text)
+    .replace(/CHAMPIGNONS\s*:/g, "<strong>Champignons :</strong>")
+    .replace(/NUISIBLES\s*:/g, "<strong>Nuisibles :</strong>");
+}
+
+function showState(id){
+  ["loading","no-id","not-found","error","card"].forEach(s=>{
+    document.getElementById(s).classList.toggle("hidden", s!==id);
+  });
+}
+
+function render(row){
+  const name   = row["Nom Commun"] || "Arbre";
+  const sci    = row["Nom Scientifique"] || "";
+  const variete= row["Varieté"] || row["Variété"] || "";
+  const id     = row["ID"] || "";
+  const lat    = row["Latitude"];
+  const lng    = row["Longitude"];
+  const plant  = row["Année de plantation"] || "";
+  const gift   = row["Cadeau"] || "";
+  const mellif = (row["Mélifère"] || "").toLowerCase().includes("oui");
+
+  const metrics = [
+    ["bloom",     "Floraison",         row["Période de floraison"]],
+    ["harvest",   "Récolte",           row["Période de récolte"]],
+    ["hardiness", "Rusticité",         row["Niveau de rusticité"]],
+    ["sun",       "Exposition",        row["Exposition"]],
+    ["water",     "Arrosage",          row["Besoin en arrosage"]],
+    ["care",      "Niveau de soin",    row["Niveau de soin"]],
+  ];
+
+  const metricsHtml = metrics.map(([ic,label,value])=>`
+    <div class="metric">
+      ${icon(ic)}
+      <span>
+        <span class="label">${esc(label)}</span>
+        <span class="value">${esc(value||"—")}</span>
+      </span>
+    </div>`).join("");
+
+  const chips = [];
+  if(variete) chips.push(`<span class="chip accent">${esc(variete)}</span>`);
+  if(row["Pollinisation"]) chips.push(`<span class="chip">${esc(row["Pollinisation"])}</span>`);
+  if(mellif) chips.push(`<span class="chip">🐝 Mellifère</span>`);
+
+  const mapLink = (lat && lng) ? `
+    <a class="map-link" target="_blank" rel="noopener"
+       href="https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}">
+      Voir sur la carte →
+    </a>` : "";
+
+  const giftHtml = gift ? `<p class="gift">Cadeau : ${esc(gift)}</p>` : "";
+
+  const card = document.getElementById("card");
+  card.innerHTML = `
+    <div class="name-block">
+      <h1>${esc(name)}</h1>
+      <p class="sci">${esc(sci)}</p>
+      <div class="chips">${chips.join("")}</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="metrics">${metricsHtml}</div>
+
+    <hr class="divider">
+
+    <p class="desc">${esc(row["Description"])}</p>
+
+    <details>
+      <summary>Maladies &amp; nuisibles</summary>
+      <div class="soins">${formatSoins(row["Gestion des fungis et nuisibles"])}</div>
+    </details>
+
+    ${giftHtml}
+
+    <div class="footer-row">
+      <span>Planté en ${esc(plant)} · ${esc(id)}</span>
+      ${mapLink}
+    </div>
+  `;
+  showState("card");
+}
+
+function init(){
+  const params = new URLSearchParams(window.location.search);
+  const id = (params.get("id") || "").trim();
+
+  if(!id){
+    showState("no-id");
+    return;
+  }
+
+  if(!CSV_URL || CSV_URL.startsWith("REMPLACER")){
+    document.getElementById("error").innerHTML =
+      "<h2>Page non configurée</h2><p>Ouvrez index.html et remplacez CSV_URL par le lien CSV publié de votre Google Sheet.</p>";
+    showState("error");
+    return;
+  }
+
+  // évite le cache pour récupérer les dernières données
+  const url = CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+
+  fetch(url, {cache:"no-store"})
+    .then(res => {
+      if(!res.ok) throw new Error("network");
+      return res.text();
+    })
+    .then(csv => {
+      const parsed = Papa.parse(csv, {
+        header:true,
+        skipEmptyLines:true,
+        transformHeader: h => h.trim()
+      });
+      const row = parsed.data.find(r => (r["ID"]||"").trim() === id);
+      if(!row){
+        document.getElementById("missing-id").textContent = id;
+        showState("not-found");
+        return;
+      }
+      render(row);
+    })
+    .catch(() => showState("error"));
+}
+
+init();
+</script>
+</body>
+</html>
